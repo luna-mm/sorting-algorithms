@@ -27,13 +27,26 @@ class MergeSort:
 
 sorter = MergeSort()
 print(sorter.algorithm([38, 27, 43, 3, 9, 82, 10]))
-'''
+
+
 class InsertionSort:
     def __init__(self):
-        super().__init__("InsertionSort")
+        pass
 
-    def algorithm(self):
-        ...
+    def algorithm(self, arr):
+        for i in range(1, len(arr)):
+            current = arr[i]
+            j = i - 1
+            while j >= 0 and arr[j] > current:
+                arr[j + 1] = arr[j]
+                j -= 1
+            arr[j + 1] = current
+        return arr
+
+sorter = InsertionSort()
+print(sorter.algorithm([38, 27, 43, 3, 9, 82, 10]))
+
+
 
 class HeapSort:
     def __init__(self):
@@ -41,4 +54,3 @@ class HeapSort:
 
     def algorithm(self):
         ...
-'''
