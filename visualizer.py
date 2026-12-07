@@ -4,14 +4,14 @@ import pygame
 
 pygame.init()
 
-# // Window setup //
+# Window setup
 WIDTH, HEIGHT = 1000, 600
 FPS = 60
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.display.set_caption("Algorithm Visualizer")
 clock = pygame.time.Clock()
 
-# // Color pallete: Catppuccin Mocha, Mauve as accent
+# Color pallete: Catppuccin Mocha, Mauve as accent
 BG_COLOR = (30, 30, 46)
 DIVIDER_COLOR = (203, 166, 247)
 
