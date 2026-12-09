@@ -32,7 +32,10 @@ BOTTOM_BAR_TOP = HEIGHT - BOTTOM_BAR_HEIGHT
 
 # Fonts
 SEMIBOLD_FONT_PATH = Path(__file__).parent / "fonts" / "PlusJakartaSans-SemiBold.ttf"
+MIRACODE_FONT_PATH = Path(__file__).parent / "fonts" / "Miracode.ttf"
 title_font = pygame.font.Font(SEMIBOLD_FONT_PATH, 24)
+monospace_font = pygame.font.Font(MIRACODE_FONT_PATH, 24)
+
 
 # Algorithms available
 ALGORITHMS = [algorithms.MergeSort, algorithms.InsertionSort, algorithms.HeapSort]
@@ -49,18 +52,22 @@ data = random.sample(range(1, 101), 50)
 left_data = data.copy()
 right_data = data.copy()
 
+# Time text for each side, a placeholder until sorts are timed
+left_time = "⌚ --"
+right_time = "⌚ --"
+
 """ Screen Elements"""
 visualizer = Visualizer(
     WIDTH // 2 - 2 * PADDING, BOTTOM_BAR_TOP - BAR_HEIGHT - 2 * PADDING
 )
 
 left_menu = Dropdown(
-        (WIDTH // 4, BAR_HEIGHT // 2), MENU_SIZE,
+        (PADDING + MENU_SIZE[0] // 2, BAR_HEIGHT // 2), MENU_SIZE,
         ALGORITHMS, algorithms.MergeSort, title_font,
     )
     
 right_menu = Dropdown(
-    (3 * WIDTH // 4, BAR_HEIGHT // 2), MENU_SIZE,
+    (WIDTH // 2 + PADDING + MENU_SIZE[0] // 2, BAR_HEIGHT // 2), MENU_SIZE,
     ALGORITHMS, algorithms.InsertionSort, title_font,
 )
 
@@ -85,6 +92,10 @@ while SENTINEL:
             SHUFFLE.algorithm(data)
             left_data = data.copy()
             right_data = data.copy()
+        if go_button.is_clicked(event):
+            # Use the returned list: Merge Sort builds a new one
+            left_data = left_menu.selected().algorithm(data.copy())
+            right_data = right_menu.selected().algorithm(data.copy())
 
     # Clear the screen
     screen.fill(BG_COLOR)
@@ -106,6 +117,13 @@ while SENTINEL:
     graph_top = BAR_HEIGHT + PADDING
     screen.blit(visualizer.render(left_data), (PADDING, graph_top))
     screen.blit(visualizer.render(right_data), (WIDTH // 2 + PADDING, graph_top))
+
+    # Time, at the right edge of each half
+    for label, right_edge in ((left_time, WIDTH // 2), (right_time, WIDTH)):
+        text = monospace_font.render(label, True, TEXT_COLOR)
+        screen.blit(
+            text, text.get_rect(midright=(right_edge - PADDING, BAR_HEIGHT // 2))
+        )
 
     left_menu.draw(screen)
     right_menu.draw(screen)

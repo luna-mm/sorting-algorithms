@@ -2,7 +2,6 @@ import pygame
 
 DEFAULT_COLOR = (203, 166, 247)  # Catppuccin Mocha Mauve
 
-
 class Visualizer:
     """Turns an array of non-negative numbers into a bar graph."""
 
