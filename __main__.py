@@ -91,7 +91,7 @@ go_button = Button(
 )
 
 data_type_menu = Dropdown(
-    (300, BOTTOM_BAR_TOP + BOTTOM_BAR_HEIGHT // 2),
+    (120, BOTTOM_BAR_TOP + BOTTOM_BAR_HEIGHT // 2),
     (200, 36),
     data_types,
     "random",
@@ -100,7 +100,7 @@ data_type_menu = Dropdown(
 )
 
 data_size_menu = Dropdown(
-    (480, BOTTOM_BAR_TOP + BOTTOM_BAR_HEIGHT // 2),
+    (300, BOTTOM_BAR_TOP + BOTTOM_BAR_HEIGHT // 2),
     (130, 36),
     data_sizes,
     100,
@@ -110,7 +110,7 @@ data_size_menu = Dropdown(
 
 generate_button = Button(
     "Generate Data",
-    (580, BOTTOM_BAR_TOP + BOTTOM_BAR_HEIGHT // 2),
+    (400, BOTTOM_BAR_TOP + BOTTOM_BAR_HEIGHT // 2),
     (220, 36),
     title_font
 )
@@ -215,7 +215,7 @@ while SENTINEL:
 
     left_menu.draw(screen)
     right_menu.draw(screen)
-    shuffle_button.draw(screen)
+    # shuffle_button.draw(screen)
     go_button.draw(screen)
     generate_button.draw(screen)
     data_type_menu.draw(screen)
