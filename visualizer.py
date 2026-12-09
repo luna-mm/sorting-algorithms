@@ -1,6 +1,8 @@
 import pygame
 
-DEFAULT_COLOR = (203, 166, 247)  # Catppuccin Mocha Mauve
+DEFAULT_COLOR = (203, 166, 247)  # Mauve
+COMPARE_COLOR = (249, 226, 175)  # Yellow
+SWAP_COLOR = (137, 180, 250)  # Blue
 
 class Visualizer:
     """Turns an array of non-negative numbers into a bar graph."""
@@ -10,8 +12,12 @@ class Visualizer:
         self.height = height
         self.color = color
 
-    def render(self, arr):
-        """Return a new Surface with one bar per number in arr."""
+    def render(self, arr, compare=(), swap=()):
+        """Return a new Surface with one bar per number in arr.
+
+        compare: indices of bars being compared, drawn in COMPARE_COLOR.
+        swap: indices of bars that were just swapped, drawn in SWAP_COLOR.
+        """
         surface = pygame.Surface((self.width, self.height), pygame.SRCALPHA)
         if not arr:
             return surface
@@ -27,8 +33,16 @@ class Visualizer:
             if bar_width > 2:
                 bar_width -= 1  # small gap between bars
 
-            bar_height = round(value / largest * self.height)
+            # At least 1 px, so a value of 0 still shows as a bar
+            bar_height = max(1, round(value / largest * self.height))
             top = self.height - bar_height  # bars grow up from the bottom
-            surface.fill(self.color, (left, top, bar_width, bar_height))
+
+            if i in swap:
+                color = SWAP_COLOR
+            elif i in compare:
+                color = COMPARE_COLOR
+            else:
+                color = self.color
+            surface.fill(color, (left, top, bar_width, bar_height))
 
         return surface

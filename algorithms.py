@@ -85,6 +85,44 @@ class HeapSort:
             arr[root], arr[largest] = arr[largest], arr[root]
             root = largest
 
+    def steps(self, arr):
+        """Sort arr in place like algorithm(), pausing after every step.
+
+        Yields (kind, (i, j)), where kind is "compare" (arr[i] is about to be
+        compared with arr[j]) or "swap" (arr[i] and arr[j] were just swapped).
+        """
+        n = len(arr)
+
+        for i in range(n // 2 - 1, -1, -1):
+            yield from self._sift_down_steps(arr, i, n)
+
+        for end in range(n - 1, 0, -1):
+            arr[0], arr[end] = arr[end], arr[0]
+            yield ("swap", (0, end))
+            yield from self._sift_down_steps(arr, 0, end)
+
+    def _sift_down_steps(self, arr, root, size):
+        # Like sift_down(), but pauses at every comparison and swap.
+        while True:
+            largest = root
+            left = 2 * root + 1
+            right = 2 * root + 2
+
+            if left < size:
+                yield ("compare", (left, largest))
+                if arr[left] > arr[largest]:
+                    largest = left
+            if right < size:
+                yield ("compare", (right, largest))
+                if arr[right] > arr[largest]:
+                    largest = right
+            if largest == root:
+                return
+
+            arr[root], arr[largest] = arr[largest], arr[root]
+            yield ("swap", (root, largest))
+            root = largest
+
 class FisherYatesShuffle:
     FRIENDLY_NAME = "Fisher Yates Shuffle"
     BIG_O = "𝑂(𝑛)"  # average case

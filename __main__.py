@@ -9,6 +9,7 @@ from pathlib import Path
 from visualizer import Visualizer
 from dropdown import Dropdown
 from button import Button
+from animator import Animator
 
 pygame.init()
 
@@ -55,6 +56,10 @@ MENU_SIZE = (240, 36)
 data = generate_data(100, "random")
 left_data = data.copy()
 right_data = data.copy()
+
+# Animation: a sort with a steps() method is played back frame by frame
+ANIMATION_SPEED = 4.0  # higher is faster
+left_anim = right_anim = None  # the running animation on each side, if any
 
 # Time text for each side, filled in when Go is clicked
 NO_TIME = "--"
@@ -123,18 +128,42 @@ def timed_sort(algorithm_class, arr):
     elapsed = (time.perf_counter() - start) * 1000
     return result, elapsed
 
+def start_run(algorithm_class):
+    """Start sorting a copy of data with algorithm_class.
+
+    Returns (list to draw, Animator or None, time text). Algorithms without a
+    steps() method are sorted at once, so they have no Animator.
+    """
+    result, ms = timed_sort(algorithm_class, data.copy())
+    time_text = f"⌚ {ms:.3f} ms"
+    if hasattr(algorithm_class, "steps"):
+        shown = data.copy()
+        animator = Animator(shown, algorithm_class().steps(shown), ANIMATION_SPEED)
+        return shown, animator, time_text
+    return result, None, time_text
+
+def is_animating():
+    return left_anim is not None or right_anim is not None
+
+def render_side(arr, anim):
+    if anim is None:
+        return visualizer.render(arr)
+    return visualizer.render(arr, anim.compare, anim.swap)
+
 SENTINEL = True
 while SENTINEL:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             SENTINEL = False
         previous = (left_menu.selected, right_menu.selected)
-        left_menu.handle_event(event)
-        right_menu.handle_event(event)
+        # The algorithm menus are locked while sorting, so labels match the run
+        if not is_animating():
+            left_menu.handle_event(event)
+            right_menu.handle_event(event)
         data_type_menu.handle_event(event)
         data_size_menu.handle_event(event)
 
-        if generate_button.is_clicked(event):
+        if generate_button.is_clicked(event) and not is_animating():
             data = generate_data(
             data_size_menu.selected,
             data_type_menu.selected
@@ -155,7 +184,7 @@ while SENTINEL:
         if right_menu.selected != previous[1]:
             right_time = NO_TIME
             right_big_o = right_menu.selected.BIG_O
-        if shuffle_button.is_clicked(event):
+        if shuffle_button.is_clicked(event) and not is_animating():
             data, ms = timed_sort(SHUFFLE, data)
             left_data = data.copy()
             right_data = data.copy()
@@ -166,14 +195,21 @@ while SENTINEL:
             # left_data = data.copy()
             # right_data = data.copy()
             # left_time = right_time = NO_TIME
-        if go_button.is_clicked(event):
-            # Use the returned list: Merge Sort builds a new one
-            left_data, ms = timed_sort(left_menu.selected, data.copy())
-            left_time = f"⌚ {ms:.3f} ms"
-            right_data, ms = timed_sort(right_menu.selected, data.copy())
-            right_time = f"⌚ {ms:.3f} ms"
+        if go_button.is_clicked(event) and not is_animating():
+            left_data, left_anim, left_time = start_run(left_menu.selected)
+            right_data, right_anim, right_time = start_run(right_menu.selected)
             left_big_o = left_menu.selected.BIG_O
             right_big_o = right_menu.selected.BIG_O
+
+    # Advance each running animation by one frame
+    if left_anim is not None:
+        left_anim.update()
+        if left_anim.done:
+            left_anim = None
+    if right_anim is not None:
+        right_anim.update()
+        if right_anim.done:
+            right_anim = None
 
     # Clear the screen
     screen.fill(BG_COLOR)
@@ -193,8 +229,8 @@ while SENTINEL:
 
     # Bar graphs, one in each half
     graph_top = BAR_HEIGHT + PADDING
-    screen.blit(visualizer.render(left_data), (PADDING, graph_top))
-    screen.blit(visualizer.render(right_data), (WIDTH // 2 + PADDING, graph_top))
+    screen.blit(render_side(left_data, left_anim), (PADDING, graph_top))
+    screen.blit(render_side(right_data, right_anim), (WIDTH // 2 + PADDING, graph_top))
 
     # Time at the right edge of each half, with its complexity to the left
     for big_o, label, right_edge in (
