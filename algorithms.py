@@ -53,14 +53,41 @@ print(sorter.algorithm([38, 27, 43, 3, 9, 82, 10]))
 
 class HeapSort:
     FRIENDLY_NAME = "Heap Sort"
-    
-    def __init__(self):
-        super().__init__("HeapSort")
 
-    def algorithm(self):
-        ...
+    def algorithm(self, arr):
+        n = len(arr)
+
+        # Build a max heap, starting from the last node that has a child
+        for i in range(n // 2 - 1, -1, -1):
+            self.sift_down(arr, i, n)
+
+        # Move the largest value to the end, then repair the smaller heap
+        for end in range(n - 1, 0, -1):
+            arr[0], arr[end] = arr[end], arr[0]
+            self.sift_down(arr, 0, end)
+
+        return arr
+
+    def sift_down(self, arr, root, size):
+        """Move arr[root] down until neither of its children is larger."""
+        while True:
+            largest = root
+            left = 2 * root + 1
+            right = 2 * root + 2
+
+            if left < size and arr[left] > arr[largest]:
+                largest = left
+            if right < size and arr[right] > arr[largest]:
+                largest = right
+            if largest == root:
+                return
+
+            arr[root], arr[largest] = arr[largest], arr[root]
+            root = largest
 
 class FisherYatesShuffle:
+    FRIENDLY_NAME = "Fisher Yates Shuffle"
+
     def algorithm(self, arr):
         for i in range(len(arr) - 1, 0, -1):
             j = random.randint(0, i)  # includes i, so a value can stay put
