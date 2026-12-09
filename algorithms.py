@@ -2,6 +2,7 @@ import random
 
 class MergeSort:
     FRIENDLY_NAME = "Merge Sort"
+    BIG_O = "𝑂(𝑛 log 𝑛)"  # average case
 
     def algorithm(self, arr):
         if len(arr) <= 1:
@@ -31,6 +32,7 @@ class MergeSort:
 
 class InsertionSort:
     FRIENDLY_NAME = "Insertion Sort"
+    BIG_O = "𝑂(𝑛²)"  # average case
 
     def __init__(self):
         pass
@@ -50,6 +52,7 @@ class InsertionSort:
 
 class HeapSort:
     FRIENDLY_NAME = "Heap Sort"
+    BIG_O = "𝑂(𝑛 log 𝑛)"  # average case
 
     def algorithm(self, arr):
         n = len(arr)
@@ -84,6 +87,7 @@ class HeapSort:
 
 class FisherYatesShuffle:
     FRIENDLY_NAME = "Fisher Yates Shuffle"
+    BIG_O = "𝑂(𝑛)"  # average case
 
     def algorithm(self, arr):
         for i in range(len(arr) - 1, 0, -1):

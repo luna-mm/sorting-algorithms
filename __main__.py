@@ -34,8 +34,10 @@ BOTTOM_BAR_TOP = HEIGHT - BOTTOM_BAR_HEIGHT
 # Fonts
 SEMIBOLD_FONT_PATH = Path(__file__).parent / "fonts" / "PlusJakartaSans-SemiBold.ttf"
 MIRACODE_FONT_PATH = Path(__file__).parent / "fonts" / "Miracode.ttf"
+MATH_FONT_PATH = Path(__file__).parent / "fonts" / "STIXTwoMath-Regular.ttf"
 title_font = pygame.font.Font(SEMIBOLD_FONT_PATH, 24)
 monospace_font = pygame.font.Font(MIRACODE_FONT_PATH, 24)
+math_font = pygame.font.Font(MATH_FONT_PATH, 24)
 
 
 # Algorithms available
@@ -54,7 +56,7 @@ left_data = data.copy()
 right_data = data.copy()
 
 # Time text for each side, filled in when Go is clicked
-NO_TIME = "⌚ --"
+NO_TIME = "--"
 left_time = NO_TIME
 right_time = NO_TIME
 
@@ -72,6 +74,10 @@ right_menu = Dropdown(
     (WIDTH // 2 + PADDING + MENU_SIZE[0] // 2, BAR_HEIGHT // 2), MENU_SIZE,
     ALGORITHMS, algorithms.InsertionSort, title_font,
 )
+
+# Complexity of whatever each side's time refers to
+left_big_o = left_menu.selected.BIG_O
+right_big_o = right_menu.selected.BIG_O
 
 shuffle_button = Button(
     "↩ Shuffle", (PADDING, BOTTOM_BAR_TOP + BOTTOM_BAR_HEIGHT // 2), (140, 36), title_font
@@ -102,14 +108,17 @@ while SENTINEL:
         # A time no longer applies once its algorithm changes
         if left_menu.selected != previous[0]:
             left_time = NO_TIME
+            left_big_o = left_menu.selected.BIG_O
         if right_menu.selected != previous[1]:
             right_time = NO_TIME
+            right_big_o = right_menu.selected.BIG_O
         if shuffle_button.is_clicked(event):
             data, ms = timed_sort(SHUFFLE, data)
             left_data = data.copy()
             right_data = data.copy()
             left_time = f"⇄ {ms:.3f} ms"
             right_time = f"⇄ {ms:.3f} ms"
+            left_big_o = right_big_o = SHUFFLE.BIG_O
             # SHUFFLE.algorithm(data)
             # left_data = data.copy()
             # right_data = data.copy()
@@ -120,6 +129,8 @@ while SENTINEL:
             left_time = f"⌚ {ms:.3f} ms"
             right_data, ms = timed_sort(right_menu.selected, data.copy())
             right_time = f"⌚ {ms:.3f} ms"
+            left_big_o = left_menu.selected.BIG_O
+            right_big_o = right_menu.selected.BIG_O
 
     # Clear the screen
     screen.fill(BG_COLOR)
@@ -142,11 +153,21 @@ while SENTINEL:
     screen.blit(visualizer.render(left_data), (PADDING, graph_top))
     screen.blit(visualizer.render(right_data), (WIDTH // 2 + PADDING, graph_top))
 
-    # Time, at the right edge of each half
-    for label, right_edge in ((left_time, WIDTH // 2), (right_time, WIDTH)):
-        text = monospace_font.render(label, True, TEXT_COLOR)
+    # Time at the right edge of each half, with its complexity to the left
+    for big_o, label, right_edge in (
+        (left_big_o, left_time, WIDTH // 2),
+        (right_big_o, right_time, WIDTH),
+    ):
+        time_text = monospace_font.render(label, True, TEXT_COLOR)
+        time_rect = time_text.get_rect(
+            midright=(right_edge - PADDING, BAR_HEIGHT // 2)
+        )
+        screen.blit(time_text, time_rect)
+
+        big_o_text = math_font.render(big_o, True, TEXT_COLOR)
         screen.blit(
-            text, text.get_rect(midright=(right_edge - PADDING, BAR_HEIGHT // 2))
+            big_o_text,
+            big_o_text.get_rect(midright=(time_rect.left - PADDING, time_rect.centery)),
         )
 
     left_menu.draw(screen)
