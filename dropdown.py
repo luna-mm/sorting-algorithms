@@ -13,15 +13,36 @@ class Dropdown:
         self.font = font
         self.is_open = False
         # One rect per option, stacked below the button
+        # direction = 1
+
+        # if upward:
+        #     direction = -1
+        #
+        # self.option_rects = [
+        #     self.rect.move(0, direction * (i + 1) * self.rect.height)
+        #     for i in range(len(options))
+        # ]
+        self.upward = upward
+
+    def get_options(self):
+        options = []
+
+        for option in self.options:
+            if option != self.selected:
+                options.append(option)
+        return options
+
+    def get_options_rects(self):
         direction = 1
 
-        if upward:
+        if self.upward:
             direction = -1
 
-        self.option_rects = [
+        return [
             self.rect.move(0, direction * (i + 1) * self.rect.height)
-            for i in range(len(options))
+            for i in range(len(self.get_options()))
         ]
+
 
     def handle_event(self, event):
         if event.type != pygame.MOUSEBUTTONDOWN or event.button != 1:
@@ -30,7 +51,7 @@ class Dropdown:
         if self.rect.collidepoint(event.pos):
             self.is_open = not self.is_open
         elif self.is_open:
-            for option, rect in zip(self.options, self.option_rects):
+            for option, rect in zip(self.get_options(), self.get_options_rects()):
                 if rect.collidepoint(event.pos):
                     self.selected = option
             self.is_open = False  # any other click closes the list
@@ -45,7 +66,7 @@ class Dropdown:
         )
 
         if self.is_open:
-            for option, rect in zip(self.options, self.option_rects):
+            for option, rect in zip(self.get_options(), self.get_options_rects()):
                 self._draw_item(screen, rect, self.get_label(option))
 
     def get_label(self, option):
