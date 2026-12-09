@@ -1,35 +1,35 @@
-import algorithms
-import sys
 import pygame
 
-pygame.init()
+DEFAULT_COLOR = (203, 166, 247)  # Catppuccin Mocha Mauve
 
-# Window setup
-WIDTH, HEIGHT = 1000, 600
-FPS = 60
-screen = pygame.display.set_mode((WIDTH, HEIGHT))
-pygame.display.set_caption("Algorithm Visualizer")
-clock = pygame.time.Clock()
 
-# Color pallete: Catppuccin Mocha, Mauve as accent
-BG_COLOR = (30, 30, 46)
-DIVIDER_COLOR = (203, 166, 247)
+class Visualizer:
+    """Turns an array of non-negative numbers into a bar graph."""
 
-running = True
-while running:
-    for event in pygame.event.get():
-        if event.type == pygame.QUIT:
-            running = False
+    def __init__(self, width, height, color=DEFAULT_COLOR):
+        self.width = width
+        self.height = height
+        self.color = color
 
-    # Clear the screen
-    screen.fill(BG_COLOR)
+    def render(self, arr):
+        """Return a new Surface with one bar per number in arr."""
+        surface = pygame.Surface((self.width, self.height), pygame.SRCALPHA)
+        if not arr:
+            return surface
 
-    pygame.draw.line(
-        screen, DIVIDER_COLOR, (WIDTH // 2, 0), (WIDTH // 2, HEIGHT), 2
-    )
+        largest = max(arr) or 1  # avoid dividing by zero if all values are 0
+        count = len(arr)
 
-    pygame.display.flip()
-    clock.tick(FPS)
+        for i, value in enumerate(arr):
+            # Integer edges spread leftover pixels evenly across the bars
+            left = i * self.width // count
+            right = (i + 1) * self.width // count
+            bar_width = max(right - left, 1)
+            if bar_width > 2:
+                bar_width -= 1  # small gap between bars
 
-pygame.quit()
-sys.exit()
+            bar_height = round(value / largest * self.height)
+            top = self.height - bar_height  # bars grow up from the bottom
+            surface.fill(self.color, (left, top, bar_width, bar_height))
+
+        return surface

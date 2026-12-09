@@ -1,4 +1,6 @@
 class MergeSort:
+    FRIENDLY_NAME = "Merge Sort"
+
     def __init__(self):
         pass
 
@@ -30,6 +32,8 @@ print(sorter.algorithm([38, 27, 43, 3, 9, 82, 10]))
 
 
 class InsertionSort:
+    FRIENDLY_NAME = "Insertion Sort"
+
     def __init__(self):
         pass
 
@@ -49,6 +53,8 @@ print(sorter.algorithm([38, 27, 43, 3, 9, 82, 10]))
 
 
 class HeapSort:
+    FRIENDLY_NAME = "Heap Sort"
+    
     def __init__(self):
         super().__init__("HeapSort")
 
