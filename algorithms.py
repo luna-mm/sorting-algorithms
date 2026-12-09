@@ -9,7 +9,6 @@ class MergeSort:
         mid = len(arr) // 2
         left_half = self.algorithm(arr[:mid])
         right_half = self.algorithm(arr[mid:])
-        print("Ran " + self.FRIENDLY_NAME)
         return self.merge(left_half, right_half)
 
     def merge(self, left, right):
@@ -44,7 +43,6 @@ class InsertionSort:
                 arr[j + 1] = arr[j]
                 j -= 1
             arr[j + 1] = current
-        print("Ran " + self.FRIENDLY_NAME)
         return arr
 
 # sorter = InsertionSort()
@@ -65,7 +63,6 @@ class HeapSort:
             arr[0], arr[end] = arr[end], arr[0]
             self.sift_down(arr, 0, end)
 
-        print("Ran " + self.FRIENDLY_NAME)
         return arr
 
     def sift_down(self, arr, root, size):
@@ -92,4 +89,4 @@ class FisherYatesShuffle:
         for i in range(len(arr) - 1, 0, -1):
             j = random.randint(0, i)  # includes i, so a value can stay put
             arr[i], arr[j] = arr[j], arr[i]
-        print("Ran " + self.FRIENDLY_NAME)
+        return arr

@@ -2,6 +2,7 @@ import algorithms
 import random
 import sys
 import pygame
+import time
 
 from pathlib import Path
 from visualizer import Visualizer
@@ -39,7 +40,7 @@ monospace_font = pygame.font.Font(MIRACODE_FONT_PATH, 24)
 
 # Algorithms available
 ALGORITHMS = [algorithms.MergeSort, algorithms.InsertionSort, algorithms.HeapSort]
-SHUFFLE = algorithms.FisherYatesShuffle()
+SHUFFLE = algorithms.FisherYatesShuffle
 
 # Space around each bar graph
 PADDING = 20
@@ -52,9 +53,10 @@ data = random.sample(range(1, 101), 50)
 left_data = data.copy()
 right_data = data.copy()
 
-# Time text for each side, a placeholder until sorts are timed
-left_time = "⌚ --"
-right_time = "⌚ --"
+# Time text for each side, filled in when Go is clicked
+NO_TIME = "⌚ --"
+left_time = NO_TIME
+right_time = NO_TIME
 
 """ Screen Elements"""
 visualizer = Visualizer(
@@ -81,21 +83,43 @@ go_button = Button(
     GO_SIZE, title_font,
 )
 
+def timed_sort(algorithm_class, arr):
+    """Sort arr and return (result, elapsed milliseconds)."""
+    sorter = algorithm_class()
+    start = time.perf_counter()
+    result = sorter.algorithm(arr)
+    elapsed = (time.perf_counter() - start) * 1000
+    return result, elapsed
+
 SENTINEL = True
 while SENTINEL:
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             SENTINEL = False
+        previous = (left_menu.selected, right_menu.selected)
         left_menu.handle_event(event)
         right_menu.handle_event(event)
+        # A time no longer applies once its algorithm changes
+        if left_menu.selected != previous[0]:
+            left_time = NO_TIME
+        if right_menu.selected != previous[1]:
+            right_time = NO_TIME
         if shuffle_button.is_clicked(event):
-            SHUFFLE.algorithm(data)
+            data, ms = timed_sort(SHUFFLE, data)
             left_data = data.copy()
             right_data = data.copy()
+            left_time = f"⇄ {ms:.3f} ms"
+            right_time = f"⇄ {ms:.3f} ms"
+            # SHUFFLE.algorithm(data)
+            # left_data = data.copy()
+            # right_data = data.copy()
+            # left_time = right_time = NO_TIME
         if go_button.is_clicked(event):
             # Use the returned list: Merge Sort builds a new one
-            left_data = left_menu.selected().algorithm(data.copy())
-            right_data = right_menu.selected().algorithm(data.copy())
+            left_data, ms = timed_sort(left_menu.selected, data.copy())
+            left_time = f"⌚ {ms:.3f} ms"
+            right_data, ms = timed_sort(right_menu.selected, data.copy())
+            right_time = f"⌚ {ms:.3f} ms"
 
     # Clear the screen
     screen.fill(BG_COLOR)
