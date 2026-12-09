@@ -234,7 +234,7 @@ while SENTINEL:
     elif paused:
         visualize_button.label = "▶ Resume"
     else:
-        visualize_button.label = "|| Pause"
+        visualize_button.label = "II  Pause"
 
     # Clear the screen
     screen.fill(BG_COLOR)
