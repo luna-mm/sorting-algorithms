@@ -3,6 +3,7 @@ import random
 import sys
 import pygame
 import time
+from generate_data import generate_data, data_types, data_sizes
 
 from pathlib import Path
 from visualizer import Visualizer
@@ -51,7 +52,7 @@ PADDING = 20
 MENU_SIZE = (240, 36)
 
 # Both sides start with the same data so the comparison is fair
-data = random.sample(range(1, 101), 50)
+data = generate_data(100, "random")
 left_data = data.copy()
 right_data = data.copy()
 
@@ -89,6 +90,31 @@ go_button = Button(
     GO_SIZE, title_font,
 )
 
+data_type_menu = Dropdown(
+    (300, BOTTOM_BAR_TOP + BOTTOM_BAR_HEIGHT // 2),
+    (200, 36),
+    data_types,
+    "random",
+    title_font,
+    upward=True
+)
+
+data_size_menu = Dropdown(
+    (480, BOTTOM_BAR_TOP + BOTTOM_BAR_HEIGHT // 2),
+    (130, 36),
+    data_sizes,
+    100,
+    title_font,
+    upward=True
+)
+
+generate_button = Button(
+    "Generate Data",
+    (580, BOTTOM_BAR_TOP + BOTTOM_BAR_HEIGHT // 2),
+    (220, 36),
+    title_font
+)
+
 def timed_sort(algorithm_class, arr):
     """Sort arr and return (result, elapsed milliseconds)."""
     sorter = algorithm_class()
@@ -105,6 +131,23 @@ while SENTINEL:
         previous = (left_menu.selected, right_menu.selected)
         left_menu.handle_event(event)
         right_menu.handle_event(event)
+        data_type_menu.handle_event(event)
+        data_size_menu.handle_event(event)
+
+        if generate_button.is_clicked(event):
+            data = generate_data(
+            data_size_menu.selected,
+            data_type_menu.selected
+        )
+
+        left_data = data.copy()
+        right_data = data.copy()
+
+        left_time = NO_TIME
+        right_time = NO_TIME
+
+        left_big_o = left_menu.selected.BIG_O
+        right_big_o = right_menu.selected.BIG_O
         # A time no longer applies once its algorithm changes
         if left_menu.selected != previous[0]:
             left_time = NO_TIME
@@ -174,6 +217,9 @@ while SENTINEL:
     right_menu.draw(screen)
     shuffle_button.draw(screen)
     go_button.draw(screen)
+    generate_button.draw(screen)
+    data_type_menu.draw(screen)
+    data_size_menu.draw(screen)
 
     pygame.display.flip()
     clock.tick(FPS)

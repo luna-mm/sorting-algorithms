@@ -5,7 +5,7 @@ from button import BUTTON_COLOR, HOVER_COLOR, TEXT_COLOR
 class Dropdown:
     """A button that opens a list of algorithms when clicked."""
 
-    def __init__(self, center, size, options, selected, font):
+    def __init__(self, center, size, options, selected, font, upward=False):
         self.rect = pygame.Rect((0, 0), size)
         self.rect.center = center
         self.options = options
@@ -13,8 +13,13 @@ class Dropdown:
         self.font = font
         self.is_open = False
         # One rect per option, stacked below the button
+        direction = 1
+
+        if upward:
+            direction = -1
+
         self.option_rects = [
-            self.rect.move(0, (i + 1) * self.rect.height)
+            self.rect.move(0, direction * (i + 1) * self.rect.height)
             for i in range(len(options))
         ]
 
@@ -31,7 +36,7 @@ class Dropdown:
             self.is_open = False  # any other click closes the list
 
     def draw(self, screen):
-        self._draw_item(screen, self.rect, self.selected.FRIENDLY_NAME)
+        self._draw_item(screen, self.rect, self.get_label(self.selected))
 
         # Small triangle to show that this is a dropdown
         x, y = self.rect.right - 18, self.rect.centery
@@ -41,7 +46,12 @@ class Dropdown:
 
         if self.is_open:
             for option, rect in zip(self.options, self.option_rects):
-                self._draw_item(screen, rect, option.FRIENDLY_NAME)
+                self._draw_item(screen, rect, self.get_label(option))
+
+    def get_label(self, option):
+        if hasattr(option, "FRIENDLY_NAME"):
+            return option.FRIENDLY_NAME
+        return str(option)
 
     def _draw_item(self, screen, rect, label):
         hovered = rect.collidepoint(pygame.mouse.get_pos())
