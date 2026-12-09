@@ -150,6 +150,10 @@ def start_visualize(algorithm_class):
         return shown, animator
     return algorithm_class().algorithm(data.copy()), None
 
+def step_counts(anim):
+    """Text for the comparisons and swaps an animation has played so far."""
+    return f"⚐ {anim.comparisons} ⇄ {anim.swaps}"
+
 def is_animating():
     return left_anim is not None or right_anim is not None
 
@@ -204,7 +208,7 @@ while SENTINEL:
             paused = False
             left_data, left_anim = start_visualize(left_menu.selected)
             right_data, right_anim = start_visualize(right_menu.selected)
-            # Timing is what Run is for, so a visualization shows no time
+            # While it plays, the time slot shows comparisons and swaps
             left_time = right_time = NO_TIME
             left_big_o = left_menu.selected.BIG_O
             right_big_o = right_menu.selected.BIG_O
@@ -216,15 +220,18 @@ while SENTINEL:
             paused = False
             left_data = data.copy()
             right_data = data.copy()
+            left_time = right_time = NO_TIME
 
     # Advance each running animation by one frame, unless paused
     if not paused:
         if left_anim is not None:
             left_anim.update()
+            left_time = step_counts(left_anim)
             if left_anim.done:
                 left_anim = None
         if right_anim is not None:
             right_anim.update()
+            right_time = step_counts(right_anim)
             if right_anim.done:
                 right_anim = None
 

@@ -7,7 +7,8 @@ class Animator:
 
     Call update() once per frame. The Visualizer draws what compare and swap
     hold: the indices being compared, and the indices that were just swapped.
-    done becomes True after the last step.
+    done becomes True after the last step. comparisons and swaps count the
+    steps played so far.
     """
 
     def __init__(self, arr, steps, speed=1.0):
@@ -17,6 +18,8 @@ class Animator:
         self.compare = ()
         self.swap = ()
         self.done = False
+        self.comparisons = 0
+        self.swaps = 0
         self._kind = None  # the step being shown
         self._indices = ()
         self._length = 0  # how many frames that step lasts
@@ -34,6 +37,10 @@ class Animator:
                 self.compare = ()
                 self.swap = ()
                 return
+            if self._kind == "swap":
+                self.swaps += 1
+            else:
+                self.comparisons += 1
             self._length = SWAP_FRAMES if self._kind == "swap" else COMPARE_FRAMES
             self._elapsed = 0.0
 
