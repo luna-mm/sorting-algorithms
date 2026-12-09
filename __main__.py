@@ -138,16 +138,16 @@ while SENTINEL:
             data = generate_data(
             data_size_menu.selected,
             data_type_menu.selected
-        )
+            )
 
-        left_data = data.copy()
-        right_data = data.copy()
+            left_data = data.copy()
+            right_data = data.copy()
 
-        left_time = NO_TIME
-        right_time = NO_TIME
+            left_time = NO_TIME
+            right_time = NO_TIME
 
-        left_big_o = left_menu.selected.BIG_O
-        right_big_o = right_menu.selected.BIG_O
+            left_big_o = left_menu.selected.BIG_O
+            right_big_o = right_menu.selected.BIG_O
         # A time no longer applies once its algorithm changes
         if left_menu.selected != previous[0]:
             left_time = NO_TIME
