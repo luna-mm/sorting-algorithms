@@ -1,3 +1,5 @@
+import random
+
 class MergeSort:
     FRIENDLY_NAME = "Merge Sort"
 
@@ -30,7 +32,6 @@ class MergeSort:
 sorter = MergeSort()
 print(sorter.algorithm([38, 27, 43, 3, 9, 82, 10]))
 
-
 class InsertionSort:
     FRIENDLY_NAME = "Insertion Sort"
 
@@ -50,8 +51,6 @@ class InsertionSort:
 sorter = InsertionSort()
 print(sorter.algorithm([38, 27, 43, 3, 9, 82, 10]))
 
-
-
 class HeapSort:
     FRIENDLY_NAME = "Heap Sort"
     
@@ -60,3 +59,9 @@ class HeapSort:
 
     def algorithm(self):
         ...
+
+class FisherYatesShuffle:
+    def algorithm(self, arr):
+        for i in range(len(arr) - 1, 0, -1):
+            j = random.randint(0, i)  # includes i, so a value can stay put
+            arr[i], arr[j] = arr[j], arr[i]

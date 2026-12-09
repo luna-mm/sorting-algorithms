@@ -6,12 +6,12 @@ import pygame
 from pathlib import Path
 from visualizer import Visualizer
 from dropdown import Dropdown
+from button import Button
 
 pygame.init()
 
-
 # Window setup
-WIDTH, HEIGHT = 1000, 600
+WIDTH, HEIGHT = 1280, 720
 FPS = 60
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.display.set_caption("Algorithm Visualizer")
@@ -19,8 +19,8 @@ clock = pygame.time.Clock()
 
 # Color pallete: Catppuccin Mocha, Mauve as accent
 BG_COLOR = (30, 30, 46) # Base
-DIVIDER_COLOR = (203, 166, 247) # Mauve
 BAR_COLOR = (24, 24, 37)  # Mantle
+DIVIDER_COLOR = (49, 50, 68) # Surface 0
 TEXT_COLOR = (205, 214, 244)  # Text
 
 # Top bar
@@ -36,6 +36,7 @@ title_font = pygame.font.Font(SEMIBOLD_FONT_PATH, 24)
 
 # Algorithms available
 ALGORITHMS = [algorithms.MergeSort, algorithms.InsertionSort, algorithms.HeapSort]
+SHUFFLE = algorithms.FisherYatesShuffle()
 
 # Space around each bar graph
 PADDING = 20
@@ -63,6 +64,16 @@ right_menu = Dropdown(
     ALGORITHMS, algorithms.InsertionSort, title_font,
 )
 
+shuffle_button = Button(
+    "↩ Shuffle", (PADDING, BOTTOM_BAR_TOP + BOTTOM_BAR_HEIGHT // 2), (140, 36), title_font
+)
+
+GO_SIZE = (100, 36)
+go_button = Button(
+    "▶ Go", (WIDTH - PADDING - GO_SIZE[0], shuffle_button.rect.centery),
+    GO_SIZE, title_font,
+)
+
 SENTINEL = True
 while SENTINEL:
     for event in pygame.event.get():
@@ -70,6 +81,10 @@ while SENTINEL:
             SENTINEL = False
         left_menu.handle_event(event)
         right_menu.handle_event(event)
+        if shuffle_button.is_clicked(event):
+            SHUFFLE.algorithm(data)
+            left_data = data.copy()
+            right_data = data.copy()
 
     # Clear the screen
     screen.fill(BG_COLOR)
@@ -94,6 +109,8 @@ while SENTINEL:
 
     left_menu.draw(screen)
     right_menu.draw(screen)
+    shuffle_button.draw(screen)
+    go_button.draw(screen)
 
     pygame.display.flip()
     clock.tick(FPS)

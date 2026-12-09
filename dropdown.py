@@ -1,9 +1,6 @@
 import pygame
 
-BUTTON_COLOR = (49, 50, 68)  # Surface0
-HOVER_COLOR = (69, 71, 90)  # Surface1
-TEXT_COLOR = (205, 214, 244)  # Text
-
+from button import BUTTON_COLOR, HOVER_COLOR, TEXT_COLOR
 
 class Dropdown:
     """A button that opens a list of algorithms when clicked."""
