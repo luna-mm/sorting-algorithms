@@ -39,11 +39,19 @@ class Animator:
                 return
             if self._kind == "swap":
                 self.swaps += 1
-            else:
+            elif self._kind == "compare":
                 self.comparisons += 1
-            self._length = SWAP_FRAMES if self._kind == "swap" else COMPARE_FRAMES
+
+            if self._kind in ("swap", "write"):
+                self._length = SWAP_FRAMES
+            else:
+                self._length = COMPARE_FRAMES
             self._elapsed = 0.0
 
         self._elapsed += self.speed
         self.compare = self._indices if self._kind == "compare" else ()
-        self.swap = self._indices if self._kind == "swap" else ()
+        self.swap = (
+            self._indices
+            if self._kind in ("swap", "write")
+            else ()
+        )

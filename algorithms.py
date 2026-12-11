@@ -27,6 +27,39 @@ class MergeSort:
         sorted.extend(right[j:])
         return sorted
 
+    def steps(self, arr):
+        yield from self._merge_steps(arr, 0, len(arr))
+
+    def _merge_steps(self, arr, start, end):
+        if end - start <= 1:
+            return
+
+        mid = (start + end) // 2
+
+        yield from self._merge_steps(arr, start, mid)
+        yield from self._merge_steps(arr, mid, end)
+
+        merged = []
+        i, j = start, mid
+
+        while i < mid and j < end:
+            yield "compare", (i, j)
+
+            if arr[i] <= arr[j]:
+                merged.append(arr[i])
+                i += 1
+            else:
+                merged.append(arr[j])
+                j += 1
+
+        merged.extend(arr[i:mid])
+        merged.extend(arr[j:end])
+
+        for offset, value in enumerate(merged):
+            index = start + offset
+            arr[index] = value
+            yield "write", (index,)
+
 # sorter = MergeSort()
 # print(sorter.algorithm([38, 27, 43, 3, 9, 82, 10]))
 
