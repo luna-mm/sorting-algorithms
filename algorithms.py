@@ -2,6 +2,7 @@ import random
 
 class MergeSort:
     FRIENDLY_NAME = "Merge Sort"
+    MOVE_KIND = "write"  # it copies values rather than swapping them
     BIG_O = "𝑂(𝑛 log 𝑛)"  # average case
 
     def algorithm(self, arr):

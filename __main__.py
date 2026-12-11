@@ -150,8 +150,13 @@ def start_visualize(algorithm_class):
         return shown, animator
     return algorithm_class().algorithm(data.copy()), None
 
-def step_counts(anim):
-    """Text for the comparisons and swaps an animation has played so far."""
+def step_counts(anim, algorithm_class):
+    """Text for the comparisons and moves an animation has played so far.
+
+    Moves are swaps (⇄) unless the algorithm writes values instead (↓).
+    """
+    if getattr(algorithm_class, "MOVE_KIND", "swap") == "write":
+        return f"⚐ {anim.comparisons} ↓ {anim.writes}"
     return f"⚐ {anim.comparisons} ⇄ {anim.swaps}"
 
 def is_animating():
@@ -226,12 +231,12 @@ while SENTINEL:
     if not paused:
         if left_anim is not None:
             left_anim.update()
-            left_time = step_counts(left_anim)
+            left_time = step_counts(left_anim, left_menu.selected)
             if left_anim.done:
                 left_anim = None
         if right_anim is not None:
             right_anim.update()
-            right_time = step_counts(right_anim)
+            right_time = step_counts(right_anim, right_menu.selected)
             if right_anim.done:
                 right_anim = None
 
