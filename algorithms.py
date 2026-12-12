@@ -66,6 +66,7 @@ class MergeSort:
 
 class InsertionSort:
     FRIENDLY_NAME = "Insertion Sort"
+    MOVE_KIND = "write"
     BIG_O = "𝑂(𝑛²)"  # average case
 
     def __init__(self):
@@ -80,6 +81,20 @@ class InsertionSort:
                 j -= 1
             arr[j + 1] = current
         return arr
+
+    def steps(self, arr):
+        for i in range(1, len(arr)):
+            current = arr[i]
+            j = i - 1
+            while j >= 0:
+                yield "compare", (j, j + 1)
+                if arr[j] <= current:
+                    break
+                arr[j + 1] = arr[j]
+                yield "write", (j + 1,)
+                j -= 1
+            arr[j + 1] = current
+            yield "write", (j + 1,)
 
 # sorter = InsertionSort()
 # print(sorter.algorithm([38, 27, 43, 3, 9, 82, 10]))

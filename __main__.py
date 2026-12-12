@@ -3,7 +3,7 @@ import random
 import sys
 import pygame
 import time
-from generate_data import generate_data, data_types, data_sizes
+from generate_data import generate_data, data_types, demo_sizes
 
 from pathlib import Path
 from visualizer import Visualizer
@@ -53,7 +53,7 @@ PADDING = 20
 MENU_SIZE = (240, 36)
 
 # Both sides start with the same data so the comparison is fair
-data = generate_data(100, "random")
+data = generate_data(20, "random")
 left_data = data.copy()
 right_data = data.copy()
 
@@ -112,8 +112,8 @@ data_type_menu = Dropdown(
 data_size_menu = Dropdown(
     (300, BOTTOM_BAR_TOP + BOTTOM_BAR_HEIGHT // 2),
     (130, 36),
-    data_sizes,
-    100,
+    demo_sizes,
+    20,
     title_font,
     upward=True
 )

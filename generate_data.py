@@ -4,6 +4,7 @@ from algorithms import FisherYatesShuffle
 data_types = ["random", "sorted", "reverse", "nearly_sorted", "duplicates"]
 
 data_sizes = [100, 1000, 5000, 10000]
+demo_sizes = [20, 100, 1000, 5000, 10000]
 
 num_trials = 10
 
@@ -22,9 +23,8 @@ def generate_data(size, data_type):
 
     elif data_type == "nearly_sorted":
         arr = list(range(size))
-        for i in range(size // 100):
-            a = random.randint(0, size - 1)
-            b = random.randint(0, size - 1)
+        for i in range(max(1, size // 100)):
+            a, b = random.sample(range(size), 2)
             arr[a], arr[b] = arr[b], arr[a]
 
     elif data_type == "duplicates":
